@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Письмо о хобби — тренажёр</title>
+<style>
+  :root{
+    --red:#e3122a;
+    --red-dark:#b50f22;
+    --cream:#fff8ef;
+    --ink:#2b2420;
+    --accent:#2d8f6f;
+    --ok:#2d8f3a;
+    --bad:#c0392b;
+    --card:#ffffff;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Trebuchet MS', 'Segoe UI', sans-serif;
+    background:
+      radial-gradient(circle at 10% 10%, #ffe9c7 0%, transparent 40%),
+      radial-gradient(circle at 90% 20%, #c9f0e3 0%, transparent 45%),
+      radial-gradient(circle at 20% 90%, #ffd3d3 0%, transparent 40%),
+      var(--cream);
+    color:var(--ink);
+    padding:18px;
+    line-height:1.55;
+  }
+  .wrap{max-width:900px;margin:0 auto;}
+  header.title{
+    background:linear-gradient(180deg,var(--red),var(--red-dark));
+    color:#fff;
+    padding:16px 22px;
+    border-radius:14px;
+    box-shadow:0 6px 18px rgba(179,20,30,.35);
+    text-align:center;
+    margin-bottom:18px;
+  }
+  header.title h1{
+    margin:0;
+    font-size:1.3rem;
+    letter-spacing:.3px;
+  }
+  header.title p{
+    margin:6px 0 0;
+    font-size:.9rem;
+    opacity:.9;
+  }
+  .icons-row{
+    text-align:center;
+    font-size:1.4rem;
+    margin-bottom:10px;
+    letter-spacing:6px;
+  }
+  .card{
+    background:var(--card);
+    border-radius:16px;
+    padding:22px 26px;
+    box-shadow:0 8px 24px rgba(0,0,0,.08);
+    margin-bottom:20px;
+    border:2px solid #f3dede;
+  }
+  .toolbar{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    align-items:center;
+    margin-bottom:14px;
+  }
+  button{
+    font-family:inherit;
+    border:none;
+    cursor:pointer;
+    border-radius:999px;
+    padding:9px 18px;
+    font-size:.92rem;
+    font-weight:600;
+    transition:transform .12s ease, box-shadow .12s ease;
+  }
+  button:active{transform:scale(.96);}
+  .btn-check{
+    background:var(--red);
+    color:#fff;
+    box-shadow:0 4px 10px rgba(227,18,42,.3);
+  }
+  .btn-reset{
+    background:#f0e6d6;
+    color:#6b5a3c;
+  }
+  .hint{
+    font-size:.82rem;
+    color:#8a7d6a;
+    margin-left:auto;
+  }
+  .letter{
+    font-size:1.08rem;
+    white-space:pre-wrap;
+  }
+  .letter p{margin:0 0 14px;}
+  .signoff{font-style:italic;color:#555;}
+
+  .word{
+    position:relative;
+    cursor:pointer;
+    border-bottom:2px dotted #e3b9b9;
+    transition:background .15s;
+    padding:0 1px;
+    border-radius:4px;
+  }
+  .word:hover{background:#fdeef0;}
+  .word .tr{
+    display:none;
+    position:absolute;
+    left:50%;
+    top:-1.9em;
+    transform:translateX(-50%);
+    background:var(--ink);
+    color:#fff;
+    font-size:.78rem;
+    padding:3px 9px;
+    border-radius:8px;
+    white-space:nowrap;
+    z-index:5;
+    box-shadow:0 4px 10px rgba(0,0,0,.25);
+  }
+  .word .tr:after{
+    content:"";
+    position:absolute;
+    top:100%;
+    left:50%;
+    transform:translateX(-50%);
+    border:5px solid transparent;
+    border-top-color:var(--ink);
+  }
+  .word.open{background:#fdeef0;}
+  .word.open .tr{display:block;}
+
+  select.gap{
+    font-family:inherit;
+    font-size:1rem;
+    font-weight:700;
+    color:var(--red-dark);
+    border:2px solid var(--red);
+    border-radius:8px;
+    padding:3px 6px;
+    background:#fff6f6;
+    margin:0 3px;
+    transition:all .2s ease;
+  }
+  select.gap.correct{
+    border-color:var(--ok);
+    color:var(--ok);
+    background:#eafbee;
+  }
+  select.gap.wrong{
+    border-color:#e09f3e;
+    color:#8a5a00;
+    background:#fff8e6;
+  }
+
+  .result-box{
+    margin-top:16px;
+    padding:14px 18px;
+    border-radius:12px;
+    font-weight:700;
+    display:none;
+    align-items:center;
+    gap:10px;
+  }
+  .result-box.show{display:flex;}
+  .result-box.good{background:#e6f7ea;color:var(--ok);border:2px solid #bfe8c9;}
+  .result-box.mid{background:#fff6e0;color:#8a5a00;border:2px solid #ffe3a0;}
+
+  .hints-box{
+    margin-top:14px;
+    display:none;
+    flex-direction:column;
+    gap:10px;
+  }
+  .hints-box.show{display:flex;}
+  .hint-item{
+    background:#fffaf0;
+    border-left:4px solid #f0ad4e;
+    padding:10px 14px;
+    border-radius:8px;
+    font-size:.93rem;
+    color:#4a3b2c;
+    box-shadow:0 2px 8px rgba(0,0,0,.04);
+  }
+  .hint-item strong{
+    color:#b56b00;
+  }
+
+  #fireworksCanvas{
+    position:fixed;
+    inset:0;
+    width:100%;
+    height:100%;
+    pointer-events:none;
+    z-index:9999;
+  }
+
+  footer{
+    text-align:center;
+    font-size:.78rem;
+    color:#a99a84;
+    margin-top:14px;
+    padding-bottom:10px;
+  }
+
+  @media (max-width:560px){
+    .card{padding:16px 14px;}
+    .letter{font-size:.98rem;}
+    .hint{margin-left:0;width:100%;}
+  }
+</style>
+</head>
+<body>
+<canvas id="fireworksCanvas"></canvas>
+
+<div class="wrap">
+
+  <header class="title">
+    <h1>✉️ Письмо о хобби и выходных — интерактивный тренажёр</h1>
+    <p>Выбери правильное слово (41–45) и узнай перевод слов по клику</p>
+  </header>
+
+  <div class="icons-row">⚽ 📺 🚲 🎬 📖 🏠</div>
+
+  <div class="card">
+    <div class="toolbar">
+      <span class="hint">Кликай по словам, чтобы увидеть перевод</span>
+    </div>
+
+    <div class="letter" id="letter">
+<p><span class="word" data-tr="привет">Sam</span>,</p>
+
+<p><span class="word" data-tr="привет!">Hi!</span> <span class="word" data-tr="спасибо за">Thanks</span> for e.g. <u>your</u> <span class="word" data-tr="письмо">email</span>. <span class="word" data-tr="надеюсь">I hope</span> you are <span class="word" data-tr="здоров">well</span>. I <span class="word" data-tr="хочу рассказать">want to tell</span> you about my <span class="word" data-tr="хобби">hobbies</span> and <span class="word" data-tr="интересы">interests</span>. <span class="word" data-tr="в течение недели">During the week</span>, I do my <span class="word" data-tr="домашнее задание">homework</span>
+<select class="gap" id="g41" data-correct="C">
+  <option value="">41</option>
+  <option value="A">A) at</option>
+  <option value="B">B) on</option>
+  <option value="C">C) in</option>
+</select>
+the <span class="word" data-tr="вечера">evenings</span> and after
+<select class="gap" id="g42" data-correct="A">
+  <option value="">42</option>
+  <option value="A">A) that</option>
+  <option value="B">B) it</option>
+  <option value="C">C) them</option>
+</select>
+I <span class="word" data-tr="смотрю">watch</span> TV. I like watching <span class="word" data-tr="ситкомы">sitcoms</span> and <span class="word" data-tr="реалити-шоу">reality shows</span> but I don't really like <span class="word" data-tr="ток-шоу">talk shows</span>. Sometimes my <span class="word" data-tr="друзья">friends</span>
+<select class="gap" id="g43" data-correct="A">
+  <option value="">43</option>
+  <option value="A">A) come</option>
+  <option value="B">B) comes</option>
+  <option value="C">C) coming</option>
+</select>
+<span class="word" data-tr="заходят в гости">around</span> and we watch a <span class="word" data-tr="диск, DVD">DVD</span>.</p>
+
+<p>At the <span class="word" data-tr="выходные">weekend</span>, I do some <span class="word" data-tr="спорт">sports</span>. On Saturday <span class="word" data-tr="утро">morning</span>, I play <span class="word" data-tr="футбол">football</span> with the <span class="word" data-tr="школьная команда">school team</span> and in the <span class="word" data-tr="день (вторая половина)">afternoon</span> I go <span class="word" data-tr="хожу по магазинам">shopping</span>. I always go to the <span class="word" data-tr="кино">cinema</span>
+<select class="gap" id="g44" data-correct="B">
+  <option value="">44</option>
+  <option value="A">A) by</option>
+  <option value="B">B) with</option>
+  <option value="C">C) for</option>
+</select>
+friends on Saturday <span class="word" data-tr="ночь, вечер">night</span>. On Sunday I <span class="word" data-tr="отдыхаю">relax</span> at home and read a book or
+<select class="gap" id="g45" data-correct="C">
+  <option value="">45</option>
+  <option value="A">A) always</option>
+  <option value="B">B) never</option>
+  <option value="C">C) sometimes</option>
+</select>
+I go <span class="word" data-tr="катаюсь на велосипеде">cycling</span>.</p>
+
+<p><span class="word" data-tr="расскажи мне">Tell me</span> what you like doing in your next email.</p>
+
+<p class="signoff">Love,<br>Carrie</p>
+    </div>
+
+    <div class="toolbar" style="margin-top:14px;">
+      <button class="btn-check" id="checkBtn">✅ Проверить</button>
+      <button class="btn-reset" id="resetBtn">↺ Сбросить</button>
+    </div>
+
+    <div class="result-box" id="resultBox"></div>
+    <div class="hints-box" id="hintsBox"></div>
+  </div>
+
+  <footer>Кликай по подчёркнутым словам, чтобы увидеть перевод, и ещё раз — чтобы скрыть его.</footer>
+</div>
+
+<script>
+// ---------- translation toggle ----------
+document.querySelectorAll('.word').forEach(function(w){
+  var tr = document.createElement('span');
+  tr.className = 'tr';
+  tr.textContent = w.getAttribute('data-tr');
+  w.appendChild(tr);
+  w.addEventListener('click', function(){
+    var wasOpen = w.classList.contains('open');
+    document.querySelectorAll('.word.open').forEach(function(o){ o.classList.remove('open'); });
+    if(!wasOpen){ w.classList.add('open'); }
+  });
+});
+document.addEventListener('click', function(e){
+  if(!e.target.closest('.word')){
+    document.querySelectorAll('.word.open').forEach(function(o){ o.classList.remove('open'); });
+  }
+});
+
+// ---------- hints dictionary ----------
+var gapHints = {
+  g41: {
+    empty: 'Пропуск 41 пока пустой. Вспомни, какой предлог времени ставится перед частями суток с артиклем <i>the</i> (<i>___ the morning / afternoon / evenings</i>).',
+    wrong: 'Обрати внимание на слово <i>the evenings</i>: с частями дня (утром, днём, по вечерам) используется предлог, который обозначает «внутри» периода времени, а не <i>at</i> (как с <i>night</i>) и не <i>on</i> (как с днями недели).'
+  },
+  g42: {
+    empty: 'Пропуск 42 пока пустой. Здесь нужна устойчивая связка со значением «после этого» (после того, как сделаю уроки).',
+    wrong: 'Здесь мы ссылаемся на целое действие — «делаю домашнее задание». Чтобы сказать «после этого» в английском, используют указательное местоимение, а не <i>it</i> или <i>them</i>.'
+  },
+  g43: {
+    empty: 'Пропуск 43 пока пустой. Посмотри на подлежащее <i>my friends</i> (они — множественное число) и слово <i>Sometimes</i> (регулярное действие в Present Simple).',
+    wrong: 'Слово <i>Sometimes</i> подсказывает, что это обычное действие в Present Simple. Посмотри на подлежащее <i>my friends</i> (множественное число, «они»): нужно ли добавлять окончание <i>-s</i> или <i>-ing</i> к глаголу?'
+  },
+  g44: {
+    empty: 'Пропуск 44 пока пустой. Подумай, какой предлог переводится как «с» (с друзьями) в фразе <i>go to the cinema ___ friends</i>.',
+    wrong: 'Кэрри ходит в кино <b>вместе с</b> друзьями. Вспомни предлог совместного действия («с кем-то»), ведь <i>by</i> используется для транспорта, а <i>for</i> — «для».'
+  },
+  g45: {
+    empty: 'Пропуск 45 пока пустой. Посмотри на союз <i>or</i> («или»): по воскресеньям Кэрри читает книгу <b>или</b> ... катается на велосипеде.',
+    wrong: 'Обрати внимание на союз <i>or</i> («или»): если она то читает книгу, то катается на велосипеде, значит это происходит не «всегда» и не «никогда», а время от времени.'
+  }
+};
+
+// ---------- fireworks animation ----------
+var canvas = document.getElementById('fireworksCanvas');
+var ctx = canvas.getContext('2d');
+var particles = [];
+var fireworksAnimId = null;
+
+function resizeCanvas(){
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+
+function createBurst(x, y){
+  var colors = ['#ff3b3b', '#ffbe0b', '#3a86ff', '#06d6a0', '#ff006e', '#8338ec', '#ff9f1c'];
+  var count = 55;
+  for(var i = 0; i < count; i++){
+    var angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.2;
+    var speed = 2.5 + Math.random() * 5.5;
+    particles.push({
+      x: x,
+      y: y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      alpha: 1,
+      decay: 0.012 + Math.random() * 0.012,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      size: 2.5 + Math.random() * 2.5
+    });
+  }
+}
+
+function animateFireworks(){
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  for(var i = particles.length - 1; i >= 0; i--){
+    var p = particles[i];
+    p.x += p.vx;
+    p.y += p.vy;
+    p.vy += 0.07; // лёгкая гравитация
+    p.vx *= 0.98;
+    p.alpha -= p.decay;
+    if(p.alpha <= 0){
+      particles.splice(i, 1);
+      continue;
+    }
+    ctx.save();
+    ctx.globalAlpha = p.alpha;
+    ctx.fillStyle = p.color;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+  if(particles.length > 0){
+    fireworksAnimId = requestAnimationFrame(animateFireworks);
+  } else {
+    fireworksAnimId = null;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }
+}
+
+function launchFireworks(){
+  var bursts = 7;
+  for(var b = 0; b < bursts; b++){
+    (function(delay){
+      setTimeout(function(){
+        var x = canvas.width * (0.2 + Math.random() * 0.6);
+        var y = canvas.height * (0.18 + Math.random() * 0.42);
+        createBurst(x, y);
+        if(!fireworksAnimId){
+          animateFireworks();
+        }
+      }, delay * 380);
+    })(b);
+  }
+}
+
+// ---------- check answers ----------
+var gaps = ['g41','g42','g43','g44','g45'];
+document.getElementById('checkBtn').addEventListener('click', function(){
+  var correctCount = 0;
+  var hintsHtml = [];
+
+  gaps.forEach(function(id){
+    var sel = document.getElementById(id);
+    var num = id.replace('g','');
+    var correct = sel.getAttribute('data-correct');
+    sel.classList.remove('correct','wrong');
+
+    if(sel.value === correct){
+      sel.classList.add('correct');
+      correctCount++;
+    } else if(sel.value === ''){
+      sel.classList.add('wrong');
+      hintsHtml.push('<div class="hint-item"><strong>Пропуск ' + num + ':</strong> ' + gapHints[id].empty + '</div>');
+    } else {
+      sel.classList.add('wrong');
+      hintsHtml.push('<div class="hint-item"><strong>Пропуск ' + num + ':</strong> ' + gapHints[id].wrong + '</div>');
+    }
+  });
+
+  var box = document.getElementById('resultBox');
+  var hintsBox = document.getElementById('hintsBox');
+  box.classList.remove('good','mid');
+
+  if(correctCount === 5){
+    box.classList.add('good');
+    box.textContent = '🎉 Блестяще! Все 5 ответов верны!';
+    box.classList.add('show');
+    hintsBox.classList.remove('show');
+    hintsBox.innerHTML = '';
+    launchFireworks();
+  } else {
+    box.classList.add('mid');
+    box.textContent = '💡 Верно ' + correctCount + ' из 5. Посмотри подсказки ниже и попробуй ещё раз!';
+    box.classList.add('show');
+    hintsBox.innerHTML = hintsHtml.join('');
+    hintsBox.classList.add('show');
+  }
+});
+
+// автоматическая подсветка при изменении ответа, чтобы не мешал старый статус
+gaps.forEach(function(id){
+  document.getElementById(id).addEventListener('change', function(){
+    this.classList.remove('correct','wrong');
+  });
+});
+
+document.getElementById('resetBtn').addEventListener('click', function(){
+  gaps.forEach(function(id){
+    var sel = document.getElementById(id);
+    sel.value = '';
+    sel.classList.remove('correct','wrong');
+  });
+  document.getElementById('resultBox').classList.remove('show','good','mid');
+  var hintsBox = document.getElementById('hintsBox');
+  hintsBox.classList.remove('show');
+  hintsBox.innerHTML = '';
+  particles = [];
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+});
+</script>
+</body>
+</html>
